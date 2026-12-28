@@ -104,6 +104,22 @@ export default class VideoBGAddon {
         });
     }
 
+    /**
+     * Blocks other updates while `update` runs. If it fails, the lock is still released
+     * and the changer shows the background that is actually applied.
+     */
+    private async runVideoBackgroundUpdate(update: () => Promise<void>){
+        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
+        try {
+            await this.initializeCoreVideoBackgroundTransformerIfNeeded();
+            await update();
+        } finally {
+            this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
+            this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
+        }
+        this.notifyVideoBackgroundUpdate();
+    }
+
     static async init(args?: VideoBGAddonArgs) {
         // this is a static method, value of `this` would be undefined or window but never the class instance
         const videoBGAddon = new VideoBGAddon(args);
@@ -252,36 +268,29 @@ export default class VideoBGAddon {
             };
         }
 
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
-        await this.initializeCoreVideoBackgroundTransformerIfNeeded();
+        await this.runVideoBackgroundUpdate(async () => {
+            await this.removeCurrentMiddleware();
 
-        await this.removeCurrentMiddleware();
+            /**
+             * Internally we are passing images as dataURL to not refetch the image in case data cache is disabled,
+             * which could be the case with Dev tools being opened. So, we are checking if the imageURL is not a dataURL
+             */
+            if(imageURL && !this.images.includes(imageURL)){
+                this.images.unshift(imageURL);
+            }
 
-        /**
-         * Internally we are passing images as dataURL to not refetch the image in case data cache is disabled,
-         * which could be the case with Dev tools being opened. So, we are checking if the imageURL is not a dataURL
-         */
-        if(imageURL && !this.images.includes(imageURL)){
-            this.images.unshift(imageURL);
-        }
+            if(!imageURL){
+                imageURL = this.images[0];
+            }
 
-        if(!imageURL){
-            imageURL = this.images[0];
-        }
-
-        this.middleware =
-            await this.transform.createStaticBackgroundVideoMiddleware(
-                imageAsDataURL,
-            );
-        await this.meeting.self.addVideoMiddleware(this.middleware);
-        this.currentBackgroundMode = 'virtual';
-        this.currentBackgroundURL = imageURL;
-
-        this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
-        
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
-        
-        this.notifyVideoBackgroundUpdate();
+            this.middleware =
+                await this.transform.createStaticBackgroundVideoMiddleware(
+                    imageAsDataURL,
+                );
+            await this.meeting.self.addVideoMiddleware(this.middleware);
+            this.currentBackgroundMode = 'virtual';
+            this.currentBackgroundURL = imageURL;
+        });
 
         return {
             isSuccessful: true,
@@ -306,21 +315,15 @@ export default class VideoBGAddon {
             };
         }
 
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
-        await this.initializeCoreVideoBackgroundTransformerIfNeeded();
+        await this.runVideoBackgroundUpdate(async () => {
+            await this.removeCurrentMiddleware();
 
-        await this.removeCurrentMiddleware();
-        
-        this.middleware =
-            await this.transform.createBackgroundBlurVideoMiddleware(this.blurStrength);
-        await this.meeting.self.addVideoMiddleware(this.middleware);
-        this.currentBackgroundMode = 'blur';
-        this.currentBackgroundURL = null;
-
-        this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
-
-        this.notifyVideoBackgroundUpdate();
+            this.middleware =
+                await this.transform.createBackgroundBlurVideoMiddleware(this.blurStrength);
+            await this.meeting.self.addVideoMiddleware(this.middleware);
+            this.currentBackgroundMode = 'blur';
+            this.currentBackgroundURL = null;
+        });
 
         return {
             isSuccessful: true,
@@ -358,14 +361,9 @@ export default class VideoBGAddon {
             };
         }
 
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
-        await this.initializeCoreVideoBackgroundTransformerIfNeeded();
-        
-        await this.removeCurrentMiddleware();
-        this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
-
-        this.notifyVideoBackgroundUpdate();
+        await this.runVideoBackgroundUpdate(async () => {
+            await this.removeCurrentMiddleware();
+        });
 
         return {
             isSuccessful: true,
