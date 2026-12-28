@@ -1,4 +1,4 @@
-import { RTKStore } from "@cloudflare/realtimekit";
+import type { RTKStore } from "@cloudflare/realtimekit";
 
 // svg string of raised hand
 export const HandRaiseIcon =
@@ -61,12 +61,12 @@ export class HandRaiseButton extends HTMLElement {
         handRaised = !handRaised;
 
         if(handRaised){
-            this.handRaisedStore.set(this.meeting.self.id, {
+            void this.handRaisedStore.set(this.meeting.self.id, {
                 raised: true,
                 raisedOn: new Date().getTime(),
             }, true, true);
         } else {
-            this.handRaisedStore.set(this.meeting.self.id, null, true, true);
+            void this.handRaisedStore.set(this.meeting.self.id, null, true, true);
         }
         this.updateContent();
         

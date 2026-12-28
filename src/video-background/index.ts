@@ -1,10 +1,10 @@
-import { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
-import { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
+import type { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
+import type { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
 import RealtimeKitVideoBackgroundTransformer from "@cloudflare/realtimekit-virtual-background";
 import type { BackgroundMode } from "./BackgroundChanger";
 import { BackgroundChanger } from "./BackgroundChanger";
-import { PostProcessingConfig } from "@cloudflare/realtimekit-virtual-background/types/client/RealtimeKitVideoBackgroundTransformer";
-import { SegmentationConfig } from "@cloudflare/realtimekit-virtual-background/types/core/helpers/segmentationHelper";
+import type { PostProcessingConfig } from "@cloudflare/realtimekit-virtual-background/types/client/RealtimeKitVideoBackgroundTransformer";
+import type { SegmentationConfig } from "@cloudflare/realtimekit-virtual-background/types/core/helpers/segmentationHelper";
 
 export type BackgroundModes = 'blur' | 'virtual' | 'none';
 
@@ -83,7 +83,7 @@ export default class VideoBGAddon {
         // notify async so that the addon does not crash in case of issues in the callback
         setTimeout(() => {
             if(this.onVideoBackgroundUpdate){
-                this.onVideoBackgroundUpdate({
+                void this.onVideoBackgroundUpdate({
                     backgroundMode: this.currentBackgroundMode,
                     backgroundURL: this.currentBackgroundURL,
                 });
@@ -144,7 +144,7 @@ export default class VideoBGAddon {
         //    postProcessingConfig: videoBGAddon.postProcessingConfig || {},
         // });
 
-        let existingBackgroundChangerContainer = videoBGAddon.selector ? document.querySelector(videoBGAddon.selector) : document;
+        const existingBackgroundChangerContainer = videoBGAddon.selector ? document.querySelector(videoBGAddon.selector) : document;
         const existingBackgroundChanger = existingBackgroundChangerContainer?.querySelector("rtk-background-changer");
         
         if (existingBackgroundChanger) {
@@ -161,6 +161,7 @@ export default class VideoBGAddon {
 
         changer['isVideoBackgroundUpdateOngoing'] = false;
 
+        // oxlint-disable-next-line typescript/no-misused-promises -- A failed update surfaces as an unhandled rejection.
         changer.onChange = async (mode: BackgroundMode, imageURL?: string, imageElement?: HTMLImageElement) => {
             if (!videoBGAddon.meeting) return;
             
@@ -217,7 +218,7 @@ export default class VideoBGAddon {
             'https://rtk-assets.realtime.cloudflare.com/backgrounds/bg_7.jpg',
         ];
 
-        let randomCount = Math.min(images.length, count); // Currently only 7 backgrounds are hosted
+        const randomCount = Math.min(images.length, count); // Currently only 7 backgrounds are hosted
 
         images.sort(() => Math.random() > 0.5 ? -1 : 1);
         
@@ -382,7 +383,7 @@ export default class VideoBGAddon {
             icon: this.buttonIcon ?? defaultIcon,
             // @ts-ignore
             onClick: () => {
-                let backgroundChangerContainer = this.selector ? document.querySelector(this.selector) : document;
+                const backgroundChangerContainer = this.selector ? document.querySelector(this.selector) : document;
                 const backgroundChanger = backgroundChangerContainer?.querySelector("rtk-background-changer");
                 if (backgroundChanger) {
                     const isOpen =

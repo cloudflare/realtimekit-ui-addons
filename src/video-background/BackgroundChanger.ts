@@ -201,7 +201,7 @@ export class BackgroundChanger extends HTMLElement {
 
     set images(images) {
         this._images = images;
-        this.updatedProps();
+        void this.updatedProps();
     }
 
     get images() {
@@ -210,7 +210,7 @@ export class BackgroundChanger extends HTMLElement {
 
     set modes(modes) {
         this._modes = modes;
-        this.updatedProps();
+        void this.updatedProps();
     }
 
     get modes() {
@@ -234,7 +234,7 @@ export class BackgroundChanger extends HTMLElement {
 
     set onChange(change: (mode: BackgroundMode, imageURL?: string, imageElement?: HTMLImageElement) => void) {
         this._onchange = change;
-        this.updatedProps();
+        void this.updatedProps();
     }
 
     async updatedProps() {
@@ -292,7 +292,7 @@ export class BackgroundChanger extends HTMLElement {
     getImageRows() {
         const imageRows: any[] = [];
         if (!this._images || this._images.length === 0) return imageRows;
-        this._images.map((image, i) => {
+        this._images.forEach((image, i) => {
             const row = document.createElement("img");
             row.setAttribute("class", "container image-container js-middleware-action-element js-image-middleware js-image-loading");
             row.setAttribute("key", i.toString());
@@ -326,15 +326,13 @@ export class BackgroundChanger extends HTMLElement {
             container.classList.add('video-background-update-ongoing');
         }
         if (type === "blur") {
-            container.classList.add("js-middleware-action-element");
-            container.classList.add("js-blur-middleware");
+            container.classList.add("js-middleware-action-element", "js-blur-middleware");
             box.innerHTML = BLUR_ICON;
             box.addEventListener("click", () => {
                 this._onchange("blur");
             });
         } else {
-            container.classList.add("js-middleware-action-element");
-            container.classList.add("js-no-middleware");
+            container.classList.add("js-middleware-action-element", "js-no-middleware");
             box.innerHTML = NONE_ICON;
             box.addEventListener("click", () => {
                 this._onchange("none");
@@ -361,7 +359,7 @@ export class BackgroundChanger extends HTMLElement {
         const imageSection = this.createElement("div", "section", "images");
         if (this._modes.includes("virtual") && this._images.length > 0) {
             const images = this.getImageRows();
-            images.map((image) => {
+            images.forEach((image) => {
                 imageSection.appendChild(image);
             });
             group.appendChild(imageSection);

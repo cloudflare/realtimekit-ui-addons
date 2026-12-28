@@ -1,4 +1,4 @@
-import { RTKStore } from "@cloudflare/realtimekit";
+import type { RTKStore } from "@cloudflare/realtimekit";
 import { HandRaiseIcon } from "./HandRaiseButton";
 
 export default class RaisedHand extends HTMLElement {

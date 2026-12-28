@@ -1,9 +1,9 @@
-import { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
-import { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
+import type { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
+import type { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
 import { HandRaisedList } from "./HandRaisedList";
 import RaisedHand from "./RaisedHand";
 import { HandRaiseButton, HandRaiseIcon } from "./HandRaiseButton";
-import RTKClient from "@cloudflare/realtimekit";
+import type RTKClient from "@cloudflare/realtimekit";
 
 export interface HandRaiseProps {
     canRaiseHand?: boolean;
@@ -71,7 +71,7 @@ class HandRaiseAddon {
                 meeting: meeting,
                 // @ts-ignore
                 onRemove: (participantId: string) => {
-                    meeting.stores.stores.get('handRaise')?.set(participantId, null, true, true);
+                    void meeting.stores.stores.get('handRaise')?.set(participantId, null, true, true);
                 }
             });
         }
