@@ -24,7 +24,8 @@ realtimekit-ui-addons/
 │   ├── participant-tile-menu/   # Overlay context menu on video tiles
 │   ├── participants-tab-action/ # Full-width button in participants panel
 │   └── participants-tab-toggle/ # Label + toggle switch in participants panel
-├── vite.config.js               # Multi-entry lib build; 11 entry points, CJS + ESM output
+├── tests/                       # Vitest tests (jsdom)
+├── vite.config.js               # Vite+ config: multi-entry lib build (11 entry points, CJS + ESM), tests, lint
 ├── tsconfig.cjs.json            # tsc declaration-only, CJS paths
 ├── tsconfig.esm.json            # tsc declaration-only, ESM paths
 └── index.html                   # Dev server entry (not shipped)
@@ -75,7 +76,6 @@ realtimekit-ui-addons/
 - **Do NOT** add `console.*` calls to executed code; all existing `console.log` are inside JSDoc `@example` blocks only.
 - **Do NOT** assume `unregister()` does cleanup — it is a no-op TODO stub in `custom-controlbar-button`, `participants-tab-action`, and `participants-tab-toggle`.
 - **Do NOT** bypass `static async init()` with direct `new` on addons that use the factory pattern — constructors are `private`.
-- **Do NOT** add tests without first establishing a test framework — no test infrastructure exists.
 - **CORS required** for virtual background image URLs; images silently fail to load without it (see `video-background/index.ts:156`).
 
 ## UNIQUE STYLES
@@ -88,14 +88,16 @@ realtimekit-ui-addons/
 ## COMMANDS
 
 ```bash
-npm run build    # vite build + tsc — full production output to dist/
-npm run dev      # build first, then start vite dev server (index.html)
+npm run build    # vp build + tsc — full production output to dist/
+npm run dev      # build first, then start the Vite+ dev server (index.html)
 npm run compile  # tsc only — regenerates dist/cjs/ and dist/esm/ .d.ts files
+npm run lint     # vp lint — type-aware lint and type check of src/ and tests/
+npm test         # vp test run — test files in tests/
 ```
 
 ## NOTES
 
-- No test suite — `package.json` has no `test` script.
+- Vite+ (`vite-plus`) provides Vite, Vitest and Oxlint. Build, test and lint are all configured in `vite.config.js`. Import test helpers from `vite-plus/test`.
 - Only `dist/` is published (`"files": ["dist/"]`).
 - `experimentalDecorators: true` in tsconfig but not actively used.
 - `typesVersions` in `package.json` mirrors `exports` map for pre-TypeScript-4.7 compatibility.

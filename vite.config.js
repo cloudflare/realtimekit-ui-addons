@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite'
+import cloudflare from '@cloudflare/oxlint-config/vite-plus'
+import { defineConfig } from 'vite-plus'
 import p from './package.json' with { type: 'json' }
 
 const deps = [...Object.keys(p.peerDependencies) ];
@@ -28,5 +29,43 @@ export default defineConfig({
     rollupOptions: {
       external: deps
     }
+  },
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.ts'],
+    clearMocks: true,
+    restoreMocks: true,
+  },
+  lint: {
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: cloudflare.ignorePatterns,
+    rules: {
+      // From the previous ESLint config; not in the preset.
+      'typescript/no-namespace': 'error',
+      'typescript/no-this-alias': 'error',
+
+      // Off in the previous ESLint config too. The addons set object props on custom elements through `@ts-ignore`.
+      'typescript/ban-ts-comment': 'off',
+      'typescript/no-explicit-any': 'off',
+
+      // Style only.
+      'eslint/curly': 'off',
+      'eslint/object-shorthand': 'off',
+      'typescript/array-type': 'off',
+      'unicorn/prefer-dom-node-append': 'off',
+
+      // Custom elements, stores and UI config are loosely typed today. Typing them needs its own review.
+      'quality/no-unsafe-dictionary-type': 'off',
+      'typescript/no-unsafe-argument': 'off',
+      'typescript/no-unsafe-assignment': 'off',
+      'typescript/no-unsafe-call': 'off',
+      'typescript/no-unsafe-member-access': 'off',
+      'typescript/no-unsafe-return': 'off',
+      'typescript/no-unsafe-type-assertion': 'off',
+
+      // Every reported method is bound in its constructor, which the rule does not see.
+      'typescript/unbound-method': 'off',
+    },
   },
 })

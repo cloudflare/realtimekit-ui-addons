@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 import { ReactionPicker } from '../src/reactions-manager/ReactionPicker';
 import ReactionOverlay from '../src/reactions-manager/ReactionOverlay';
 

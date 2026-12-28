@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import RealtimeKitVideoBackgroundTransformer from '@cloudflare/realtimekit-virtual-background';
 import VideoBGAddon from '../src/video-background';
 
