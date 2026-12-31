@@ -25,9 +25,8 @@ realtimekit-ui-addons/
 │   ├── participants-tab-action/ # Full-width button in participants panel
 │   └── participants-tab-toggle/ # Label + toggle switch in participants panel
 ├── tests/                       # Vitest tests (jsdom)
-├── vite.config.js               # Vite+ config: multi-entry lib build (11 entry points, CJS + ESM), tests, lint
-├── tsconfig.cjs.json            # tsc declaration-only, CJS paths
-├── tsconfig.esm.json            # tsc declaration-only, ESM paths
+├── vite.config.js               # Vite+ config: library build (11 entry points, CJS + ESM, declarations), tasks, tests, lint
+├── tsconfig.json                # Type check and declarations
 └── index.html                   # Dev server entry (not shipped)
 ```
 
@@ -39,7 +38,7 @@ realtimekit-ui-addons/
 | Web component pattern | `src/hand-raise/HandRaiseButton.ts` | Shadow DOM, `connectedCallback` + RTKStore |
 | Composing other addons | `src/chat-host-control/index.ts` | Fields instantiated at declaration time, pre-constructor |
 | External lib integration | `src/video-background/index.ts` | Async middleware + global `document.body` inject |
-| Build entry map | `vite.config.js` → `lib.entry` | One entry per addon |
+| Build entry map | `vite.config.js` → `pack` → `entry` | One entry per addon |
 | Package export subpaths | `package.json` → `"exports"` | `import`/`require`/`default` conditions per addon |
 
 ## CODE MAP
@@ -67,7 +66,7 @@ realtimekit-ui-addons/
 - **`noUnusedLocals` + `noUnusedParameters`** enforced — no dead variables allowed.
 - **No framework**: all components are vanilla Web Components (`HTMLElement`, Shadow DOM `mode: "open"`).
 - **`jsxFactory: h`** in tsconfig — JSX not currently used but configured for Stencil/Preact-style if added later.
-- **Dual output**: Vite owns JS transpilation; `tsc` is used only for `.d.ts` declaration files (`emitDeclarationOnly: true`).
+- **Dual output**: `vp pack` writes the JS (`dist/*.js`, `dist/*.cjs`) and one `.d.ts` per source file (`dist/esm`, `dist/cjs`).
 - **Preset-gating**: host-only addons (`camera`, `mic`, `chat`) check `meeting.self.presetName` against an `allowedPresets` list in `register()` before injecting UI.
 
 ## ANTI-PATTERNS (THIS PROJECT)
@@ -88,9 +87,8 @@ realtimekit-ui-addons/
 ## COMMANDS
 
 ```bash
-npm run build    # vp build + tsc — full production output to dist/
+npm run build    # type check, then vp pack — full production output to dist/ (cached)
 npm run dev      # build first, then start the Vite+ dev server (index.html)
-npm run compile  # tsc only — regenerates dist/cjs/ and dist/esm/ .d.ts files
 npm run lint     # vp check — type-aware lint and type check of src/ and tests/
 npm run check    # vp check, tests and build
 npm test         # vp test run — test files in tests/
@@ -98,7 +96,7 @@ npm test         # vp test run — test files in tests/
 
 ## NOTES
 
-- Vite+ (`vite-plus`) provides Vite, Vitest and Oxlint. Build, test and lint are all configured in `vite.config.js`. Import test helpers from `vite-plus/test`.
+- Vite+ (`vite-plus`) provides Vite, tsdown (`vp pack`), Vitest and Oxlint. Build, test and lint are all configured in `vite.config.js`. Import test helpers from `vite-plus/test`.
 - Only `dist/` is published (`"files": ["dist/"]`).
 - `experimentalDecorators: true` in tsconfig but not actively used.
 - `typesVersions` in `package.json` mirrors `exports` map for pre-TypeScript-4.7 compatibility.

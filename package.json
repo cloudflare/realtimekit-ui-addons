@@ -113,14 +113,13 @@
     "tag": "latest"
   },
   "scripts": {
-    "compile": "tsc -b ./tsconfig.cjs.json ./tsconfig.esm.json",
-    "build": "vp build && npm run compile",
-    "dev": "npm run build && vp dev",
+    "build": "vp run build:lib",
+    "dev": "vp run build && vp dev",
     "lint": "vp check",
     "lint:fix": "vp check --fix",
     "test": "vp test run",
     "test:watch": "vp test",
-    "check": "vp check && npm test && npm run build",
+    "check": "vp check && vp run test && vp run build",
     "prepublishOnly": "cp package.json package.json.bak && node prepublish.cjs",
     "postpublish": "mv package.json.bak package.json"
   },

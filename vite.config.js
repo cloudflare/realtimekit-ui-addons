@@ -1,17 +1,22 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus'
 import { defineConfig } from 'vite-plus'
-import p from './package.json' with { type: 'json' }
 
-const deps = [...Object.keys(p.peerDependencies) ];
+const target = ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'];
+
+// One declaration file per source file. `package.json` points at the ones in `dist/esm`.
+const declarations = {
+  entry: ['src/**/*.ts'],
+  root: 'src',
+  unbundle: true,
+  dts: { dtsOnly: true },
+  platform: 'browser',
+  target,
+  outExtensions: () => ({ dts: '.d.ts' }),
+};
 
 export default defineConfig({
-  build: {
-    emptyOutDir: true,
-    outDir: "dist",
-    sourcemap: false,
-    target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"],
-    lib: {
-      formats: ["cjs", "es"],
+  pack: [
+    {
       entry: {
         'reactions-manager': "./src/reactions-manager/index.ts",
         'custom-controlbar-button': "./src/custom-controlbar-button/index.ts",
@@ -25,10 +30,30 @@ export default defineConfig({
         'participant-menu-item': "./src/participant-menu-item/index.ts",
         'participant-tile-menu': "./src/participant-tile-menu/index.ts"
       },
+      format: {
+        esm: { minify: { compress: true, mangle: true, codegen: false } },
+        cjs: { minify: true },
+      },
+      outDir: 'dist',
+      platform: 'browser',
+      target,
+      dts: false,
+      outExtensions: ({ format }) => ({ js: format === 'cjs' ? '.cjs' : '.js' }),
+      deps: {
+        neverBundle: [/^@cloudflare\/realtimekit(-ui)?($|\/)/],
+        // Bundled, as before.
+        alwaysBundle: ['@cloudflare/realtimekit-virtual-background'],
+      },
     },
-    rollupOptions: {
-      external: deps
-    }
+    { ...declarations, outDir: 'dist/esm' },
+    { ...declarations, outDir: 'dist/cjs' },
+  ],
+  run: {
+    tasks: {
+      // `vp pack` writes the declarations but does not report type errors.
+      typecheck: 'vp check --no-fmt --no-lint',
+      'build:lib': { command: 'vp pack', dependsOn: ['typecheck'] },
+    },
   },
   test: {
     environment: 'jsdom',
