@@ -1,8 +1,8 @@
-import cloudflare from "@cloudflare/oxlint-config/vite-plus";
-import { defineConfig } from "vite-plus";
-import p from "./package.json" with { type: "json" };
+import cloudflare from '@cloudflare/oxlint-config/vite-plus'
+import { defineConfig } from 'vite-plus'
+import p from './package.json' with { type: 'json' }
 
-const deps = [...Object.keys(p.peerDependencies)];
+const deps = [...Object.keys(p.peerDependencies) ];
 
 export default defineConfig({
   build: {
@@ -13,64 +13,67 @@ export default defineConfig({
     lib: {
       formats: ["cjs", "es"],
       entry: {
-        "reactions-manager": "./src/reactions-manager/index.ts",
-        "custom-controlbar-button": "./src/custom-controlbar-button/index.ts",
-        "hand-raise": "./src/hand-raise/index.ts",
-        "video-background": "./src/video-background/index.ts",
-        "participants-tab-action": "./src/participants-tab-action/index.ts",
-        "participants-tab-toggle": "./src/participants-tab-toggle/index.ts",
-        "chat-host-control": "./src/chat-host-control/index.ts",
-        "mic-host-control": "./src/mic-host-control/index.ts",
-        "camera-host-control": "./src/camera-host-control/index.ts",
-        "participant-menu-item": "./src/participant-menu-item/index.ts",
-        "participant-tile-menu": "./src/participant-tile-menu/index.ts",
+        'reactions-manager': "./src/reactions-manager/index.ts",
+        'custom-controlbar-button': "./src/custom-controlbar-button/index.ts",
+        'hand-raise': "./src/hand-raise/index.ts",
+        'video-background': "./src/video-background/index.ts",
+        'participants-tab-action': "./src/participants-tab-action/index.ts",
+        'participants-tab-toggle': "./src/participants-tab-toggle/index.ts",
+        'chat-host-control': "./src/chat-host-control/index.ts",
+        'mic-host-control': "./src/mic-host-control/index.ts",
+        'camera-host-control': "./src/camera-host-control/index.ts",
+        'participant-menu-item': "./src/participant-menu-item/index.ts",
+        'participant-tile-menu': "./src/participant-tile-menu/index.ts"
       },
     },
     rollupOptions: {
-      external: deps,
-    },
+      external: deps
+    }
   },
   test: {
-    environment: "jsdom",
-    include: ["tests/**/*.test.ts"],
+    environment: 'jsdom',
+    include: ['tests/**/*.test.ts'],
     clearMocks: true,
     restoreMocks: true,
   },
+  // This repository has no formatter.
+  check: { fmt: false },
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    ignorePatterns: cloudflare.ignorePatterns,
+    // Lint covers `src` and `tests`, not the config and release scripts in the root.
+    ignorePatterns: [...cloudflare.ignorePatterns, '/*.js', '/*.cjs'],
     rules: {
       // From the previous ESLint config. The preset does not have the first two, and it ignores
       // unused arguments and names that start with `_`.
-      "typescript/no-namespace": "error",
-      "typescript/no-this-alias": "error",
-      "eslint/no-unused-vars": [
-        "error",
-        { args: "after-used", argsIgnorePattern: "^$", varsIgnorePattern: "^$" },
+      'typescript/no-namespace': 'error',
+      'typescript/no-this-alias': 'error',
+      'eslint/no-unused-vars': [
+        'error',
+        { args: 'after-used', argsIgnorePattern: '^$', varsIgnorePattern: '^$' },
       ],
 
       // Off in the previous ESLint config too. The addons set object props on custom elements through `@ts-ignore`.
-      "typescript/ban-ts-comment": "off",
-      "typescript/no-explicit-any": "off",
+      'typescript/ban-ts-comment': 'off',
+      'typescript/no-explicit-any': 'off',
 
       // Style only.
-      "eslint/curly": "off",
-      "eslint/object-shorthand": "off",
-      "typescript/array-type": "off",
-      "unicorn/prefer-dom-node-append": "off",
+      'eslint/curly': 'off',
+      'eslint/object-shorthand': 'off',
+      'typescript/array-type': 'off',
+      'unicorn/prefer-dom-node-append': 'off',
 
       // Custom elements, stores and UI config are loosely typed today. Typing them needs its own review.
-      "quality/no-unsafe-dictionary-type": "off",
-      "typescript/no-unsafe-argument": "off",
-      "typescript/no-unsafe-assignment": "off",
-      "typescript/no-unsafe-call": "off",
-      "typescript/no-unsafe-member-access": "off",
-      "typescript/no-unsafe-return": "off",
-      "typescript/no-unsafe-type-assertion": "off",
+      'quality/no-unsafe-dictionary-type': 'off',
+      'typescript/no-unsafe-argument': 'off',
+      'typescript/no-unsafe-assignment': 'off',
+      'typescript/no-unsafe-call': 'off',
+      'typescript/no-unsafe-member-access': 'off',
+      'typescript/no-unsafe-return': 'off',
+      'typescript/no-unsafe-type-assertion': 'off',
 
       // Every reported method is bound in its constructor, which the rule does not see.
-      "typescript/unbound-method": "off",
+      'typescript/unbound-method': 'off',
     },
   },
-});
+})

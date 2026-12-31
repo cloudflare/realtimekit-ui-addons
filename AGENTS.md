@@ -91,7 +91,8 @@ realtimekit-ui-addons/
 npm run build    # vp build + tsc — full production output to dist/
 npm run dev      # build first, then start the Vite+ dev server (index.html)
 npm run compile  # tsc only — regenerates dist/cjs/ and dist/esm/ .d.ts files
-npm run lint     # vp lint — type-aware lint and type check of src/ and tests/
+npm run lint     # vp check — type-aware lint and type check of src/ and tests/
+npm run check    # vp check, tests and build
 npm test         # vp test run — test files in tests/
 ```
 
