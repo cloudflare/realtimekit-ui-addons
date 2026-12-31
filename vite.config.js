@@ -41,9 +41,11 @@ export default defineConfig({
     env: cloudflare.env,
     ignorePatterns: cloudflare.ignorePatterns,
     rules: {
-      // From the previous ESLint config; not in the preset.
+      // From the previous ESLint config. The preset does not have the first two, and it ignores
+      // unused arguments and names that start with `_`.
       'typescript/no-namespace': 'error',
       'typescript/no-this-alias': 'error',
+      'eslint/no-unused-vars': ['error', { args: 'after-used' }],
 
       // Off in the previous ESLint config too. The addons set object props on custom elements through `@ts-ignore`.
       'typescript/ban-ts-comment': 'off',
