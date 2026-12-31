@@ -118,7 +118,7 @@
     "lint": "vp check",
     "lint:fix": "vp check --fix",
     "test": "vp test run",
-    "test:watch": "vp test",
+    "test:watch": "vp test watch",
     "check": "vp check && vp run test && vp run build",
     "prepublishOnly": "cp package.json package.json.bak && node prepublish.cjs",
     "postpublish": "mv package.json.bak package.json"
