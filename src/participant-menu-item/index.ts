@@ -1,6 +1,7 @@
-import { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
-import { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
-import CustomMenuItem, { MenuState } from "./CustomMenuItem";
+import type { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
+import type { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
+import type { MenuState } from "./CustomMenuItem";
+import CustomMenuItem from "./CustomMenuItem";
 
 interface ParticipantMenuItemArgs {
     label: string;

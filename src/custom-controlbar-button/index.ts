@@ -1,5 +1,5 @@
-import { RtkUiBuilder, UIConfig } from '@cloudflare/realtimekit-ui';
-import { Meeting } from '@cloudflare/realtimekit-ui/dist/types/types/rtk-client';
+import type { RtkUiBuilder, UIConfig } from '@cloudflare/realtimekit-ui';
+import type { Meeting } from '@cloudflare/realtimekit-ui/dist/types/types/rtk-client';
 
 export interface CustomControlbarButtonArgs {
 	position: 'left' | 'right' | 'center' | 'more-menu';
@@ -26,7 +26,7 @@ const querySelectorAll = (node, selector) => {
 export default class CustomControlbarButton {
 	meeting?: Meeting;
 
-	id = "custom" + (Math.random() + 1).toString(36).substring(7);
+	id = "custom" + (Math.random() + 1).toString(36).slice(7);
 
 	position: 'left' | 'right' | 'center' | 'more-menu';
 

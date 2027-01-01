@@ -3,12 +3,19 @@
     "allowSyntheticDefaultImports": true,
     "allowUnreachableCode": false,
     "declaration": true,
+    "rootDir": "./src",
     "outDir": "dist",
     "experimentalDecorators": true,
     "lib": ["DOM", "es2019", "DOM.Iterable"],
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    // Deep type imports that these packages do not expose through `exports`.
+    "paths": {
+      "@cloudflare/realtimekit-ui/dist/types/*": ["./node_modules/@cloudflare/realtimekit-ui/dist/types/*"],
+      "@cloudflare/realtimekit-virtual-background/types/*": ["./node_modules/@cloudflare/realtimekit-virtual-background/types/*"],
+    },
     "module": "esnext",
     "target": "es2017",
+    "strict": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "jsx": "react",
@@ -16,7 +23,6 @@
     "resolveJsonModule": true,
     "skipDefaultLibCheck": true,
     "skipLibCheck": true,
-    "emitDeclarationOnly": true,
   },
   "include": ["src"],
   "exclude": ["node_modules"]

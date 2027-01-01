@@ -1,10 +1,10 @@
-import { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
-import { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
+import type { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
+import type { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
 import RealtimeKitVideoBackgroundTransformer from "@cloudflare/realtimekit-virtual-background";
 import type { BackgroundMode } from "./BackgroundChanger";
 import { BackgroundChanger } from "./BackgroundChanger";
-import { PostProcessingConfig } from "@cloudflare/realtimekit-virtual-background/types/client/RealtimeKitVideoBackgroundTransformer";
-import { SegmentationConfig } from "@cloudflare/realtimekit-virtual-background/types/core/helpers/segmentationHelper";
+import type { PostProcessingConfig } from "@cloudflare/realtimekit-virtual-background/types/client/RealtimeKitVideoBackgroundTransformer";
+import type { SegmentationConfig } from "@cloudflare/realtimekit-virtual-background/types/core/helpers/segmentationHelper";
 
 export type BackgroundModes = 'blur' | 'virtual' | 'none';
 
@@ -83,7 +83,7 @@ export default class VideoBGAddon {
         // notify async so that the addon does not crash in case of issues in the callback
         setTimeout(() => {
             if(this.onVideoBackgroundUpdate){
-                this.onVideoBackgroundUpdate({
+                void this.onVideoBackgroundUpdate({
                     backgroundMode: this.currentBackgroundMode,
                     backgroundURL: this.currentBackgroundURL,
                 });
@@ -102,6 +102,22 @@ export default class VideoBGAddon {
             segmentationConfig: this.segmentationConfig || {},
             postProcessingConfig: this.postProcessingConfig || {},
         });
+    }
+
+    /**
+     * Blocks other updates while `update` runs. If it fails, the lock is still released
+     * and the changer shows the background that is actually applied.
+     */
+    private async runVideoBackgroundUpdate(update: () => Promise<void>){
+        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
+        try {
+            await this.initializeCoreVideoBackgroundTransformerIfNeeded();
+            await update();
+        } finally {
+            this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
+            this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
+        }
+        this.notifyVideoBackgroundUpdate();
     }
 
     static async init(args?: VideoBGAddonArgs) {
@@ -128,7 +144,7 @@ export default class VideoBGAddon {
         //    postProcessingConfig: videoBGAddon.postProcessingConfig || {},
         // });
 
-        let existingBackgroundChangerContainer = videoBGAddon.selector ? document.querySelector(videoBGAddon.selector) : document;
+        const existingBackgroundChangerContainer = videoBGAddon.selector ? document.querySelector(videoBGAddon.selector) : document;
         const existingBackgroundChanger = existingBackgroundChangerContainer?.querySelector("rtk-background-changer");
         
         if (existingBackgroundChanger) {
@@ -145,6 +161,7 @@ export default class VideoBGAddon {
 
         changer['isVideoBackgroundUpdateOngoing'] = false;
 
+        // oxlint-disable-next-line typescript/no-misused-promises -- A failed update surfaces as an unhandled rejection.
         changer.onChange = async (mode: BackgroundMode, imageURL?: string, imageElement?: HTMLImageElement) => {
             if (!videoBGAddon.meeting) return;
             
@@ -201,7 +218,7 @@ export default class VideoBGAddon {
             'https://rtk-assets.realtime.cloudflare.com/backgrounds/bg_7.jpg',
         ];
 
-        let randomCount = Math.min(images.length, count); // Currently only 7 backgrounds are hosted
+        const randomCount = Math.min(images.length, count); // Currently only 7 backgrounds are hosted
 
         images.sort(() => Math.random() > 0.5 ? -1 : 1);
         
@@ -252,36 +269,29 @@ export default class VideoBGAddon {
             };
         }
 
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
-        await this.initializeCoreVideoBackgroundTransformerIfNeeded();
+        await this.runVideoBackgroundUpdate(async () => {
+            await this.removeCurrentMiddleware();
 
-        await this.removeCurrentMiddleware();
+            /**
+             * Internally we are passing images as dataURL to not refetch the image in case data cache is disabled,
+             * which could be the case with Dev tools being opened. So, we are checking if the imageURL is not a dataURL
+             */
+            if(imageURL && !this.images.includes(imageURL)){
+                this.images.unshift(imageURL);
+            }
 
-        /**
-         * Internally we are passing images as dataURL to not refetch the image in case data cache is disabled,
-         * which could be the case with Dev tools being opened. So, we are checking if the imageURL is not a dataURL
-         */
-        if(imageURL && !this.images.includes(imageURL)){
-            this.images.unshift(imageURL);
-        }
+            if(!imageURL){
+                imageURL = this.images[0];
+            }
 
-        if(!imageURL){
-            imageURL = this.images[0];
-        }
-
-        this.middleware =
-            await this.transform.createStaticBackgroundVideoMiddleware(
-                imageAsDataURL,
-            );
-        await this.meeting.self.addVideoMiddleware(this.middleware);
-        this.currentBackgroundMode = 'virtual';
-        this.currentBackgroundURL = imageURL;
-
-        this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
-        
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
-        
-        this.notifyVideoBackgroundUpdate();
+            this.middleware =
+                await this.transform.createStaticBackgroundVideoMiddleware(
+                    imageAsDataURL,
+                );
+            await this.meeting.self.addVideoMiddleware(this.middleware);
+            this.currentBackgroundMode = 'virtual';
+            this.currentBackgroundURL = imageURL;
+        });
 
         return {
             isSuccessful: true,
@@ -306,21 +316,15 @@ export default class VideoBGAddon {
             };
         }
 
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
-        await this.initializeCoreVideoBackgroundTransformerIfNeeded();
+        await this.runVideoBackgroundUpdate(async () => {
+            await this.removeCurrentMiddleware();
 
-        await this.removeCurrentMiddleware();
-        
-        this.middleware =
-            await this.transform.createBackgroundBlurVideoMiddleware(this.blurStrength);
-        await this.meeting.self.addVideoMiddleware(this.middleware);
-        this.currentBackgroundMode = 'blur';
-        this.currentBackgroundURL = null;
-
-        this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
-
-        this.notifyVideoBackgroundUpdate();
+            this.middleware =
+                await this.transform.createBackgroundBlurVideoMiddleware(this.blurStrength);
+            await this.meeting.self.addVideoMiddleware(this.middleware);
+            this.currentBackgroundMode = 'blur';
+            this.currentBackgroundURL = null;
+        });
 
         return {
             isSuccessful: true,
@@ -358,14 +362,9 @@ export default class VideoBGAddon {
             };
         }
 
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  true;
-        await this.initializeCoreVideoBackgroundTransformerIfNeeded();
-        
-        await this.removeCurrentMiddleware();
-        this.videoBackgroundChanger.highlightSelectedMiddleware(this.currentBackgroundMode, this.currentBackgroundURL);
-        this.videoBackgroundChanger['isVideoBackgroundUpdateOngoing'] =  false;
-
-        this.notifyVideoBackgroundUpdate();
+        await this.runVideoBackgroundUpdate(async () => {
+            await this.removeCurrentMiddleware();
+        });
 
         return {
             isSuccessful: true,
@@ -384,7 +383,7 @@ export default class VideoBGAddon {
             icon: this.buttonIcon ?? defaultIcon,
             // @ts-ignore
             onClick: () => {
-                let backgroundChangerContainer = this.selector ? document.querySelector(this.selector) : document;
+                const backgroundChangerContainer = this.selector ? document.querySelector(this.selector) : document;
                 const backgroundChanger = backgroundChangerContainer?.querySelector("rtk-background-changer");
                 if (backgroundChanger) {
                     const isOpen =

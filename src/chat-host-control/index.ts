@@ -1,8 +1,9 @@
-import { UIConfig } from "@cloudflare/realtimekit-ui";
-import { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
+import type { UIConfig } from "@cloudflare/realtimekit-ui";
+import type { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
 import ParticipantTabToggle from "../participants-tab-toggle";
 import ParticipantMenuItem from "../participant-menu-item";
-import RTKClient, { RTKStore } from "@cloudflare/realtimekit";
+import type { RTKStore } from "@cloudflare/realtimekit";
+import type RTKClient from "@cloudflare/realtimekit";
 
 export type UserBlockType = 'TEMPORARY' | 'PERSISTENT';
 
@@ -104,7 +105,7 @@ export default class ChatHostToggle {
         },
 
         onClick: (participantId) => {
-            let isBlocked = this.isParticipantBlocked(participantId);
+            const isBlocked = this.isParticipantBlocked(participantId);
             this.updateBlockedParticipantsInStore(!isBlocked, participantId);
         }
     });
@@ -158,13 +159,13 @@ export default class ChatHostToggle {
             const participant = this.meeting.self.id === participantId ? this.meeting.self : this.meeting.participants.joined.get(participantId);
             const blockTargetId = this.userBlockType === 'TEMPORARY' ? participantId : participant.userId;
 
-            this.chatPermissionsStore.set('overrides', {
+            void this.chatPermissionsStore.set('overrides', {
                 ...(this.chatPermissionsStore.get('overrides') || {}),
                 [blockTargetId]: state,
             }, true, true);
 
         } else {
-            this.chatPermissionsStore.set('overrides', {
+            void this.chatPermissionsStore.set('overrides', {
                 blockAll: state,
             }, true, true);
         }
@@ -216,7 +217,7 @@ export default class ChatHostToggle {
     }
 
     async unregister() {
-        this.button.unregister();
+        void this.button.unregister();
         this.chatPermissionsStore.unsubscribe('overrides', this.processChatPermissionStoreUpdate);
     }
 

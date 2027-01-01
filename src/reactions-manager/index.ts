@@ -1,9 +1,9 @@
-import { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
-import { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
+import type { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
+import type { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
 import { ReactionPicker, REACTIONS } from "./ReactionPicker";
 import ReactionOverlay from "./ReactionOverlay";
 import ReactionBadge from "./ReactionBadge";
-import RTKClient from "@cloudflare/realtimekit";
+import type RTKClient from "@cloudflare/realtimekit";
 
 export interface ReactionsManagerProps {
     canSendReactions?: boolean;

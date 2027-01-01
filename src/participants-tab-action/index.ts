@@ -1,5 +1,5 @@
-import { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
-import { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
+import type { RtkUiBuilder, UIConfig } from "@cloudflare/realtimekit-ui";
+import type { Meeting } from "@cloudflare/realtimekit-ui/dist/types/types/rtk-client";
 import ActionButton from "./ActionButton";
 
 export interface ParticipantTabActionArgs {

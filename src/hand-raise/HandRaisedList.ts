@@ -1,4 +1,4 @@
-import { RTKStore } from '@cloudflare/realtimekit';
+import type { RTKStore } from '@cloudflare/realtimekit';
 
 const STYLES = `
     :host {
@@ -184,7 +184,7 @@ export class HandRaisedList extends HTMLElement {
 
         raisedHands.sort((participantId1, participantId2) => handRaiseData[participantId1].raisedOn - handRaiseData[participantId2].raisedOn);
 
-        raisedHands.map((participantId) => {
+        raisedHands.forEach((participantId) => {
             const participant =
                 this.meeting.participants.joined.get(participantId);
             const self = this.meeting.self;

@@ -87,7 +87,7 @@ class ActionToggle extends HTMLElement {
         this.state = this.initialValue();
         button.checked = this.state;
         button.addEventListener("rtkChange", () => {
-            if (button.checked == this.state) return;
+            if (button.checked === this.state) return;
             this.state = button.checked;
             if (button.checked) {
                 this.onEnabled();
